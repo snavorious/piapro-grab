@@ -97,7 +97,7 @@ TRACKER_HOST = "legacy-api.arpa.li"
 MULTI_ITEM_SIZE = 30
 LUA_SCRIPT = 'piapro.lua'
 USER_AGENT = 'Mozilla/5.0 (X11; Linux i686; rv:124.0) Gecko/20100101 Firefox/124.0'
-USE_IMPERSONATE = True
+USE_IMPERSONATE = False
 WAIT_SECONDS = 0.5
 EXTRA_WGET_ARGS = ['--header', 'Accept-Language: ja,en-US;q=0.9']
 
