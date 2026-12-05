@@ -76,16 +76,21 @@ processed = function(url)
 end
 
 find_item = function(url)
-  if item_map[url] then
-    local raw = item_map[url]
+  local raw = item_map[url]
+  if not raw and string.sub(url, 1, 12) == "item-name://" then
+    raw = string.sub(url, 13)
+  end
+  if raw then
     local cid = string.match(raw, "^content:([A-Za-z0-9_%-]+)$")
     if cid then
       return {["type"] = "content", ["value"] = cid, ["raw"] = raw}
     end
   end
-  local cid = string.match(url, "^https?://piapro%.jp/t/([A-Za-z0-9_%-]+)")
-  if cid then
-    return {["type"] = "content", ["value"] = cid, ["raw"] = "content:" .. cid}
+  if not item_name then
+    local cid = string.match(url, "^https?://piapro%.jp/t/([A-Za-z0-9_%-]+)")
+    if cid then
+      return {["type"] = "content", ["value"] = cid, ["raw"] = "content:" .. cid}
+    end
   end
   return nil
 end
@@ -145,6 +150,7 @@ wget.callbacks.get_urls = function(file, url, is_css, iri)
 
   -- Content page (/t/<id>)
   if string.match(url, "^https?://piapro%.jp/t/[A-Za-z0-9_%-]+") then
+    extract_outlinks(html)
     local og_image = string.match(html, '<meta property="og:image" content="([^"]*)"')
     if og_image and og_image ~= "" then
       if string.sub(og_image, 1, 2) == "//" then
@@ -176,6 +182,7 @@ wget.callbacks.get_urls = function(file, url, is_css, iri)
   -- Comment list pagination (/content/comment_list/<long_id>/<page>)
   local long_id, cpage = string.match(url, "^https?://piapro%.jp/content/comment_list/([a-z0-9]+)/(%d+)$")
   if long_id and cpage then
+    extract_outlinks(html)
     local p = tonumber(cpage)
     if p and p < 50 and string.find(html, 'class="comment_username"', 1, true) then
       queue_url("https://piapro.jp/content/comment_list/" .. long_id .. "/" .. tostring(p + 1))
