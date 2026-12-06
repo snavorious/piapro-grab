@@ -94,11 +94,10 @@ find_item = function(url)
       return {["type"] = "content", ["value"] = cid, ["raw"] = raw}
     end
   end
-  if not item_name then
-    local cid = string.match(url, "^https?://piapro%.jp/t/([A-Za-z0-9_%-]+)")
-    if cid then
-      return {["type"] = "content", ["value"] = cid, ["raw"] = "content:" .. cid}
-    end
+  -- See newsmth: redirect attribution must run for every URL in a batch.
+  local cid = string.match(url, "^https?://[%w%-%.]*piapro%.jp/t/([A-Za-z0-9_%-]+)")
+  if cid then
+    return {["type"] = "content", ["value"] = cid, ["raw"] = "content:" .. cid}
   end
   return nil
 end
